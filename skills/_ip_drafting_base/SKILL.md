@@ -217,7 +217,7 @@ All rectification (Section 57 TMA) and revocation (Section 64 PA) pleadings carr
 - Copyright Rules 2013
 - Trade Marks Act 1999 (Sections 9, 11, 12, 27, 28, 29, 30, 31, 33, 34, 35, 47, 57, 124, 134, 135, 142)
 - Trade Marks Rules 2017
-- Patents Act 1970 as amended by the Patents (Amendment) Act 2005 (Sections 3, 8, 10, 48, 53, 60, 64, 84, 92, 100, 104, 107, 107A, 108, 117A, 117G)
+- Patents Act 1970 as amended by the Patents (Amendment) Act 2005 (Sections 3, 8, 10, 48, 53, 60, 64, 84, 92, 100, 104, 107, 107A, 108, 117A; note Section 117G omitted by the Tribunals Reforms Act 2021)
 - Patents Rules 2003 as amended
 - Designs Act 2000 (Sections 2, 4, 11, 19, 22)
 - Designs Rules 2001 as amended
@@ -230,7 +230,7 @@ All rectification (Section 57 TMA) and revocation (Section 64 PA) pleadings carr
 - Specific Relief Act 1963 (Sections 36 to 42 — perpetual injunction)
 - Bharatiya Nagarik Suraksha Sanhita 2023 (Section 223 — ancillary criminal-copyright references)
 - Bharatiya Sakshya Adhiniyam 2023 (Sections 63 — electronic evidence; 132 — advocate-client privilege)
-- Limitation Act 1963 (Schedule I — Article 75 / Article 113)
+- Limitation Act 1963 (Schedule — Article 113, read with Section 22)
 - Indian Contract Act 1872 (Sections 124 — 147 on indemnity, guarantee, surety where ancillary)
 - Information Technology Act 2000 (Sections 79 — intermediary safe harbour, where digital infringement)
 - Companies Act 2013 (where corporate-defendant directorial joinder)
@@ -241,12 +241,12 @@ All rectification (Section 57 TMA) and revocation (Section 64 PA) pleadings carr
 
 ## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+**Pandoc + reference.docx + in-process table fixing (via `save_draft_as_docx`).** The Drafter writes Markdown using the heading discipline below. Calling `save_draft_as_docx` converts the Markdown to `.docx` using the SHIPPED `reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC IP pleading convention:
 
 - **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
 - **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
 - **Heading 2** — TNR 14pt **bold + UNDERLINED + centered + letter-spacing** — for spaced section headers (`F A C T S`, `G R O U N D S`, `P R A Y E R`, `I N D E X`, `S Y N O P S I S`, `L I S T   O F   A N N E X U R E S`, `V E R I F I C A T I O N`)
-- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`SUBSTANTIAL QUESTIONS OF LAW`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`WRIT PETITION UNDER ARTICLE 226 …`)
+- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`PARTICULARS OF IP REGISTRATION`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`SUIT UNDER SECTION 29 READ WITH SECTION 134 TRADE MARKS ACT 1999 …`)
 - **Heading 4** — TNR 14pt **bold + UNDERLINED + left-aligned** — for left-anchored bold-underlined headings (`MOST RESPECTFULLY SHEWETH:`)
 - **Tables** — `tblLayout = fixed`; first row bold centered; cell margins locked
 
@@ -265,28 +265,21 @@ All rectification (Section 57 TMA) and revocation (Section 64 PA) pleadings carr
 
 Facts and Grounds paragraphs use **BOLD NUMBERS**: `**1.**`, `**2.**`, `**3.**` followed by a tab + body. Renders as the gold-standard pleading layout.
 
-### Two-step pandoc command (Step 2 is NON-NEGOTIABLE)
+### Two-step `.docx` rendering (handled in-process by `save_draft_as_docx`)
 
-```bash
-# Step 1 — pandoc → .docx with locked Word styles
-pandoc draft-v1.md -o draft-v1.docx \
-  --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/reference.docx" \
-  --from=markdown+pipe_tables+raw_tex
+Call `save_draft_as_docx(markdown_text, f"{case_folder}/<artifact>.docx", case_folder=case_folder)`. The server runs:
 
-# Step 2 — force table column widths
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/fix_docx_tables.py" draft-v1.docx
-```
+1. `pandoc --from=markdown+pipe_tables+raw_tex` with the shipped `reference.docx`
+2. `fix_docx_tables.py` in-process to force column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82, and locks first-row bold + centered + vertically-centered cells. **Skipping table fixing reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
 
-Step 2 forces column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping the fix script reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
-
-Do NOT auto-generate a fresh reference.docx in the case folder. Use the shipped one or a `<case-folder>/reference.docx` override.
+Do NOT auto-generate a fresh `reference.docx` in the case folder.
 
 ### Cover-page discipline
 
 INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markdown) and carry ONLY: forum header (`#`) + case-number line (`#`) + short cause-title (Petitioner short name `///VERSUS///` Respondent short name) + section header (`##`) + table + Counsel block. DO NOT repeat the full party address block on cover pages.
 
-### Pipeline-optionality (advocate-cost discipline)
+### Full 6-agent pipeline mandatory
 
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
+The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **mandatory**. Skipping the Verifier or the Overseer is forbidden by `manifest.json` and the orchestration script.
 
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
+When `draft-v1.md` and `draft-v1.docx` are written, the pipeline continues through **Verifier** (`verification-report.md`), **Refiner** (`draft-v2.md` + `draft-v2.docx`), and **Overseer** (`opposing-notes.md` + `final-draft.md` + `final-draft.docx`).

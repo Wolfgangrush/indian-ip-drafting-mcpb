@@ -1,8 +1,7 @@
 """Build a filing-grade Bombay-HC reference.docx with locked Word styles.
 
-Matches the structural conventions of a validated filed Second Appeal pleading
-from the Bombay HC (your bench), supplied as the v0.2.3 filing-grade gold
-standard:
+Matches the structural conventions of a filing-grade Bombay HC IP pleading,
+supplied as the v0.2.3 filing-grade gold standard:
 
 - Body (Normal): TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
 - Heading 1 (court header / case-number / cover-page anchors): TNR 14pt bold
@@ -10,18 +9,18 @@ standard:
 - Heading 2 (spaced section headers — F A C T S / G R O U N D S / P R A Y E R /
   I N D E X / S Y N O P S I S / L I S T   O F   A N N E X U R E S): TNR 14pt
   bold + UNDERLINED + centered + letter-spacing
-- Heading 3 (unspaced section headers — SUBSTANTIAL QUESTIONS OF LAW /
+- Heading 3 (unspaced section headers — PARTICULARS OF IP REGISTRATION /
   ACTS & RULES / CITATIONS / MOST RESPECTFULLY SHEWETH): TNR 14pt bold +
   UNDERLINED + left or centered (per Drafter choice)
 - Title style: TNR 14pt bold centered (for statutory opening line like
-  SECOND APPEAL UNDER SECTION 100 CPC — bold + UNDERLINED)
+  SUIT UNDER SECTION 29 READ WITH SECTION 134 TRADE MARKS ACT 1999 — bold + UNDERLINED)
 - Tables: tblLayout=fixed; first-row bold centered; explicit cell margins
 - Page numbers: centered at TOP of page (Bombay HC convention per the
   filed pleading — pages numbered at top center, not bottom)
 
 NOTE: Even with tblLayout=fixed locked, pandoc's pipe-table column widths are
 not reliably honoured. The Drafter MUST run the post-pandoc `fix_docx_tables.py`
-script after pandoc conversion to force the correct column widths.
+script (or `save_draft_as_docx`) after pandoc conversion to force the correct column widths.
 """
 import sys
 from pathlib import Path
@@ -29,7 +28,6 @@ from pathlib import Path
 from docx import Document
 from docx.shared import Pt, Cm, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
-from docx.enum.table import WD_ALIGN_VERTICAL
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
@@ -140,7 +138,7 @@ def main():
                outline_level=1)
     h2.paragraph_format.first_line_indent = Cm(0)
 
-    # Heading 3: unspaced section headers — SUBSTANTIAL QUESTIONS OF LAW,
+    # Heading 3: unspaced section headers — PARTICULARS OF IP REGISTRATION,
     # ACTS & RULES, CITATIONS, MOST RESPECTFULLY SHEWETH, statutory openings
     # Bold + UNDERLINED + centered (Drafter can override alignment via inline style)
     h3 = doc.styles["Heading 3"]
@@ -160,7 +158,7 @@ def main():
                outline_level=3)
     h4.paragraph_format.first_line_indent = Cm(0)
 
-    # Title style — for statutory opening like "SECOND APPEAL UNDER SECTION 100..."
+    # Title style — for statutory opening like "SUIT UNDER SECTION 29 READ WITH SECTION 134..."
     title = doc.styles["Title"]
     lock_style(title, font="Times New Roman", size_pt=14, bold=True,
                underline=True, align=WD_ALIGN_PARAGRAPH.CENTER,
@@ -205,14 +203,14 @@ def main():
     run.font.size = Pt(12)
 
     # Demo content for visual check + style anchor — pandoc replaces with draft
-    doc.add_paragraph("IN THE HIGH COURT OF JUDICATURE AT BOMBAY BENCH AT [BENCH CITY].",
+    doc.add_paragraph("IN THE HIGH COURT OF JUDICATURE AT BOMBAY (INTELLECTUAL PROPERTY RIGHTS DIVISION).",
                       style="Heading 1")
-    doc.add_paragraph("WRIT PETITION NO. _______ OF 2026", style="Heading 1")
-    p = doc.add_paragraph("Style template — pandoc replaces this body. Normal style: TNR 14pt 1.5 spacing justified 0.5cm first-line indent.")
+    doc.add_paragraph("COM. IP SUIT NO. _______ OF 2026", style="Heading 1")
+    doc.add_paragraph("Style template — pandoc replaces this body. Normal style: TNR 14pt 1.5 spacing justified 0.5cm first-line indent.")
     doc.add_paragraph("F A C T S", style="Heading 2")
     doc.add_paragraph("Body inside F A C T S section.")
     doc.add_paragraph("ACTS & RULES", style="Heading 3")
-    doc.add_paragraph("Indian Evidence Act 1872 / Civil Procedure Code 1908")
+    doc.add_paragraph("Trade Marks Act 1999 / Bharatiya Sakshya Adhiniyam 2023 / Civil Procedure Code 1908")
     doc.add_paragraph("MOST RESPECTFULLY SHEWETH:", style="Heading 4")
     doc.add_paragraph("Body following Heading 4.")
 

@@ -1,20 +1,19 @@
 ---
 name: _drafting_common
-description: Shared reference for all 10 intellectual-property litigation drafting skills. Holds the anti-pollution rules, the IP privacy firewall protocol (plaintiff / defendant names, copyright-work titles, trade marks, patent numbers, design registration numbers, infringing-product descriptions, damages-quantum figures substituted with placeholders before downstream AI processing; real-value re-substitution local-only in the Refiner step), the AI-style-marker blacklist, citation discipline, statutory currency rules (Copyright Act 1957 / Trade Marks Act 1999 / Patents Act 1970 (as amended) / Designs Act 2000 / Tribunals Reforms Act 2021 / Commercial Courts Act 2015 / CPC Order 39 / BNSS 2023 / BSA 2023), the IPAB-abolition currency rule (every IPAB reference re-routed to HC IP Division), the Copyright firewall (Moral Rights / Reversionary Interests statutory-only rewrite under Section 19 Copyright Act 1957), the Section 12A Commercial Courts Act mandatory pre-institution mediation / urgent-interim-relief exemption rule, the Section 62 Copyright Act / Section 134 Trade Marks Act / Section 104 Patents Act / Section 22 Designs Act jurisdictional rules, the Limitation Act 1963 Article map for IP actions, and the American Cyanamid / Gujarat Bottling three-limb interim-injunction framework. NOT invoked directly — referenced from every case-type skill in this plugin.
+description: Shared reference for all 10 intellectual-property litigation drafting skills. Holds the anti-pollution rules, confidentiality and drafting-placeholder guidance (case documents you load are sent to the AI model you use, which sees real names, numbers, and figures; [Placeholder] labels in case-facts.md are a drafting aid, NOT a privacy control), the AI-style-marker blacklist, citation discipline, statutory currency rules (Copyright Act 1957 / Trade Marks Act 1999 / Patents Act 1970 (as amended) / Designs Act 2000 / Tribunals Reforms Act 2021 / Commercial Courts Act 2015 / CPC Order 39 / BNSS 2023 / BSA 2023), the IPAB-abolition currency rule (every IPAB reference re-routed to HC IP Division), the Copyright firewall (Moral Rights / Reversionary Interests statutory-only rewrite under Sections 18, 19, and 57 Copyright Act 1957), the Section 12A Commercial Courts Act mandatory pre-institution mediation / urgent-interim-relief exemption rule, the Section 62 Copyright Act / Section 134 Trade Marks Act / Section 104 Patents Act / Section 22 Designs Act jurisdictional rules, the Limitation Act 1963 Article map for IP actions, and the American Cyanamid / Gujarat Bottling three-limb interim-injunction framework. NOT invoked directly — referenced from every case-type skill in this plugin.
 allowed-tools: Read
 ---
 
 # `_drafting_common` — shared IP drafting infrastructure
 
-## Privacy firewall
+## Confidentiality and drafting placeholders
 
-Intellectual-property pleadings routinely contain highly sensitive material — registered trade marks (the proprietor's brand identity), copyright work titles (often unpublished commercial works), patent numbers and the proprietary technology described in the claims, design registration numbers, infringing-product descriptions, damages computations (with the plaintiff's revenue / profit data), market-survey reports, cease-and-desist correspondence. The plugin's privacy discipline:
+Intellectual-property pleadings routinely contain sensitive commercial material — registered trade marks, unpublished copyright works, patent specifications, design registrations, infringing-product descriptions, damages computations, market-survey reports, and cease-and-desist correspondence. **How data flows in this connector:**
 
-1. **Reader** substitutes every plaintiff name, every defendant name, every copyright-work title, every trade mark, every patent number, every design registration number, every infringing-product description, and every damages-quantum figure with structural placeholders before downstream processing.
-2. The placeholder → real-value mapping is stored in the header of `case-facts.md` on the user's local machine **only**.
-3. **Format / Drafter / Verifier / Overseer** operate **only** on placeholder-substituted content. The underlying AI runtime never holds raw trade marks, raw patent numbers, raw design numbers, or raw damages figures.
-4. **Refiner** re-substitutes real values into the final `.docx`, strictly on the user's machine.
-5. `.gitignore` excludes `case-facts.md` and `case-config.md` so they cannot be committed accidentally.
+1. Case documents you load are sent to the AI model you use (Claude or Gemini), and the model sees real names, numbers, and figures. No automated pseudonymisation gateway, three-layer firewall, or local re-substitution runs in this connector.
+2. Any `[Placeholder]` labels recorded by **Reader** in `case-facts.md` (and any mapping table in `case-facts.md`) are a **drafting aid, NOT a privacy control** — every downstream agent reads `case-facts.md` in the conversation, and `save_draft_as_docx` performs no local re-substitution.
+3. If client confidentiality requires it, remove or mask client identifiers **before** loading documents (for example, by manually using the separate `pseudonymisation-gateway` repository as an optional manual step).
+4. `.gitignore` excludes `case-facts.md`, `case-config.md`, and generated draft outputs so they are not committed accidentally.
 
 ## AI-style-marker blacklist
 
@@ -43,7 +42,7 @@ Headline cases the Verifier scans for fabrication:
 - *Eastern Book Company v. D.B. Modak* (2008) 1 SCC 1 — *modicum-of-creativity* test for copyright originality
 - *R.G. Anand v. Delux Films* (1978) 4 SCC 118 — idea-expression dichotomy
 - *Civic Chandran v. Ammini Amma* (1996) 16 PTC 670 (Ker) — Section 52 fair dealing
-- *MySpace Inc. v. Super Cassettes Industries* (2016) 236 DLT 478 — intermediary liability under Section 52(1)(zb) / IT Act
+- *MySpace Inc. v. Super Cassettes Industries* (2016) 236 DLT 478 — intermediary liability under Section 52(1)(b)/(c) / IT Act
 - *Novartis AG v. Union of India* (2013) 6 SCC 1 — Section 3(d) Patents Act enhanced-efficacy test
 - *Bayer Corporation v. Union of India* (2014) Bom HC — Section 84 compulsory licence
 - *Aloys Wobben v. Yogesh Mehra* (2014) 15 SCC 360 — patent revocation forum choice (Section 64 application vs counter-claim)
@@ -147,7 +146,7 @@ The *Wander v. Antox* 1990 Supp SCC 727 framework on appellate deference is note
 
 | Case-type | Article | Period |
 |---|---|---|
-| Trade mark infringement / passing-off | Article 75 | 3 years from each continuing infringement / from date of knowledge |
+| Trade mark infringement / passing-off | Article 113 (residual, read with Section 22) | 3 years from each continuing infringement / from date of knowledge |
 | Copyright infringement | Article 113 (residual) | 3 years from date of infringement (each continuing act is a fresh cause) |
 | Patent infringement | Article 113 (residual) | 3 years from date of infringement (each continuing act is a fresh cause) |
 | Design piracy | Article 113 (residual) | 3 years from date of infringement (each continuing act is a fresh cause) |
@@ -170,12 +169,12 @@ The Verifier flags any ex-parte application missing the why-notice-would-defeat-
 
 ## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+**Pandoc + reference.docx + in-process table fixing (via `save_draft_as_docx`).** The Drafter writes Markdown using the heading discipline below. Calling `save_draft_as_docx` converts the Markdown to `.docx` using the SHIPPED `reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC IP pleading convention:
 
 - **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
 - **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
 - **Heading 2** — TNR 14pt **bold + UNDERLINED + centered + letter-spacing** — for spaced section headers (`F A C T S`, `G R O U N D S`, `P R A Y E R`, `I N D E X`, `S Y N O P S I S`, `L I S T   O F   A N N E X U R E S`, `V E R I F I C A T I O N`)
-- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`SUBSTANTIAL QUESTIONS OF LAW`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`WRIT PETITION UNDER ARTICLE 226 …`)
+- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`PARTICULARS OF IP REGISTRATION`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`SUIT UNDER SECTION 29 READ WITH SECTION 134 TRADE MARKS ACT 1999 …`)
 - **Heading 4** — TNR 14pt **bold + UNDERLINED + left-aligned** — for left-anchored bold-underlined headings (`MOST RESPECTFULLY SHEWETH:`)
 - **Tables** — `tblLayout = fixed`; first row bold centered; cell margins locked
 
@@ -194,70 +193,41 @@ The Verifier flags any ex-parte application missing the why-notice-would-defeat-
 
 Facts and Grounds paragraphs use **BOLD NUMBERS**: `**1.**`, `**2.**`, `**3.**` followed by a tab + body. Renders as the gold-standard pleading layout.
 
-### Two-step pandoc command (Step 2 is NON-NEGOTIABLE)
+### Two-step `.docx` rendering (handled in-process by `save_draft_as_docx`)
 
-```bash
-# Step 1 — pandoc → .docx with locked Word styles
-pandoc draft-v1.md -o draft-v1.docx \
-  --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/reference.docx" \
-  --from=markdown+pipe_tables+raw_tex
+Call `save_draft_as_docx(markdown_text, f"{case_folder}/<artifact>.docx", case_folder=case_folder)`. The server runs:
 
-# Step 2 — force table column widths
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/fix_docx_tables.py" draft-v1.docx
-```
+1. `pandoc --from=markdown+pipe_tables+raw_tex` with the shipped `reference.docx`
+2. `fix_docx_tables.py` in-process to force column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82, and locks first-row bold + centered + vertically-centered cells. **Skipping table fixing reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
 
-Step 2 forces column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping the fix script reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
-
-Do NOT auto-generate a fresh reference.docx in the case folder. Use the shipped one or a `<case-folder>/reference.docx` override.
+Do NOT auto-generate a fresh `reference.docx` in the case folder.
 
 ### Cover-page discipline
 
 INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markdown) and carry ONLY: forum header (`#`) + case-number line (`#`) + short cause-title (Petitioner short name `///VERSUS///` Respondent short name) + section header (`##`) + table + Counsel block. DO NOT repeat the full party address block on cover pages.
 
-### Pipeline-optionality (advocate-cost discipline)
+### Full 6-agent pipeline mandatory
 
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
+The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **mandatory**. Skipping the Verifier or the Overseer is forbidden by `manifest.json` and the orchestration script.
 
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
+When `draft-v1.md` and `draft-v1.docx` are written, the pipeline continues through **Verifier** (`verification-report.md`), **Refiner** (`draft-v2.md` + `draft-v2.docx`), and **Overseer** (`opposing-notes.md` + `final-draft.md` + `final-draft.docx`).
 
 
 ---
 
-## v0.2.2 OUTPUT-PAIRING DISCIPLINE (load-bearing — every agent must follow)
+## v0.2.2 ARTIFACT PERSISTENCE AND DOCX RENDERING (MCP tools)
 
-**Every `.md` output artifact MUST be paired with a `.docx`.** Advocates do not natively read Markdown — they read Word. Every pipeline output (case-facts.md from Reader, format-shell.md from Format, draft-v1.md from Drafter, verification-report.md from Verifier, draft-v2.md from Refiner, opposing-notes.md from Overseer) must have a corresponding `.docx` rendered with the same locked Word styles.
+Advocates read Word (`.docx`) for the drafted pleadings (`draft-v1.docx`, `draft-v2.docx`, `final-draft.docx`) and Markdown (`.md`) for intermediate inspection and pipeline hand-offs.
 
-**This plugin produces pleadings** — the shipped reference.docx is the pleading variant (TNR 14pt 1.5 spacing, Heading 2 bold + UNDERLINED + centered with letter-spacing for the spaced `F A C T S` effect).
+### Per-agent MCP tool outputs
 
-### How to produce the paired `.docx`
-
-Every agent runs the shipped helper script as its final post-`.md`-write step:
-
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/pair_md_to_docx.sh" <output.md>
-```
-
-The helper:
-1. Resolves the reference.docx in `${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/reference.docx`
-2. Runs pandoc with `--reference-doc` and `--from=markdown+pipe_tables+raw_tex` to produce the `.docx`
-3. Runs the shipped `fix_docx_tables.py` to force column widths on every table
-
-For overriding (e.g., a per-case-folder reference.docx), pass the reference.docx as the second argument:
-
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/pair_md_to_docx.sh" \
-    <output.md> <case-folder>/reference.docx
-```
-
-### Per-agent output-pairing map
-
-| Agent | `.md` output | Paired `.docx` |
+| Agent | Markdown (`save_artifact`) | DOCX (`save_draft_as_docx`) |
 |---|---|---|
-| Reader | `case-facts.md` | `case-facts.docx` |
-| Format | `format-shell.md` | `format-shell.docx` |
+| Reader | `case-facts.md` | — |
+| Format | `format-shell.md` | — |
 | Drafter | `draft-v1.md` | `draft-v1.docx` |
-| Verifier | `verification-report.md` | `verification-report.docx` |
+| Verifier | `verification-report.md` | — |
 | Refiner | `draft-v2.md` | `draft-v2.docx` |
-| Overseer | `opposing-notes.md` + `final-draft.md` | `opposing-notes.docx` + `final-draft.docx` |
+| Overseer | `opposing-notes.md` + `final-draft.md` | `final-draft.docx` |
 
-Every agent calls `pair_md_to_docx.sh` once for each `.md` it writes. Skipping this step leaves the advocate with `.md` files that cannot be opened natively in Word.
+Every `.docx` output is produced via `save_draft_as_docx`, which runs cross-platform in pure Python + `pandoc` (with `--from=markdown+pipe_tables+raw_tex`, `--reference-doc`, and `fix_docx_tables.py` in-process).

@@ -54,7 +54,11 @@ pandoc "$INPUT_MD" -o "$OUTPUT_DOCX" \
 
 # Step 2 — force table column widths
 if [ -f "$SCRIPT_DIR/fix_docx_tables.py" ]; then
-    python3 "$SCRIPT_DIR/fix_docx_tables.py" "$OUTPUT_DOCX"
+    if command -v uv >/dev/null 2>&1; then
+        uv run --directory "$SCRIPT_DIR/../.." python "$SCRIPT_DIR/fix_docx_tables.py" "$OUTPUT_DOCX"
+    else
+        python3 "$SCRIPT_DIR/fix_docx_tables.py" "$OUTPUT_DOCX"
+    fi
 fi
 
 echo "OK · paired $INPUT_MD → $OUTPUT_DOCX"

@@ -27,6 +27,23 @@ inputs/
 *-bench-config-*/
 *-state-config-*/
 
+# Generated case-folder artifacts
+case-facts.md
+case-facts.docx
+case-config.md
+format-shell.md
+format-shell.docx
+draft-v1.md
+draft-v1.docx
+verification-report.md
+verification-report.docx
+draft-v2.md
+draft-v2.docx
+opposing-notes.md
+opposing-notes.docx
+final-draft.md
+final-draft.docx
+
 # Local-only secrets (defence in depth — no secrets expected here)
 .env
 .env.local

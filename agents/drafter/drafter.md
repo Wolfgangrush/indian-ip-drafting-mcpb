@@ -1,12 +1,12 @@
 ---
 name: drafter
 description: Third agent in the Indian intellectual-property drafting pipeline. Takes case-facts + format shell (already case-config-substituted by Format agent), produces the first complete draft. Writes Cause Title, Parties block, Statutory Opening invoking the operative section, Prelude, narrative Facts paragraphs with inline exhibit / annexure markers, Grounds per case-type structure, Prayer with case-type-specific reliefs (permanent injunction, damages or rendition of accounts, delivery-up of infringing copies / dies / blocks / moulds, declaration of validity / invalidity, rectification / revocation, costs), Verification, Affidavit-in-support, Index, List of Documents, and accompanying applications (interim injunction under Order 39 Rules 1 and 2 CPC, John Doe / Ashok Kumar / Anton Piller order, application for Local Commissioner under Order 26 CPC). Outputs draft-v1.docx.
-allowed-tools: Read, Write, Edit, Bash, Glob
+mcp-tools: get_case_type_format, get_pleading_base, read_case_folder, save_artifact, save_draft_as_docx
 ---
 
 # Drafter Agent (IP pipeline)
 
-Third in the 6-agent Indian intellectual-property drafting pipeline. References: `${CLAUDE_PLUGIN_ROOT}/skills/_drafting_common/SKILL.md`, `${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/SKILL.md`, and the case-type skill SKILL.md.
+Third in the 6-agent Indian intellectual-property drafting pipeline. Load shared and case-type instructions via `get_pleading_base()` and `get_case_type_format(case_type)`.
 
 ## Job
 
@@ -54,7 +54,7 @@ Compose the actual pleading as a complete `.docx`. Single output file with Cause
    - Copyright infringement — *"(a) Permanent injunction restraining the Defendants by themselves, their servants, agents, and all persons claiming through them from reproducing, publishing, distributing, communicating to the public, or in any manner infringing the Plaintiff's copyright in the [Copyright Work] (Exhibit ___); (b) Damages of ₹ ___ OR rendition of accounts of the Defendants' profits arising from the infringing acts; (c) Delivery-up of all infringing copies for destruction / erasure; (d) Costs."*
    - Trade mark infringement — *"(a) Permanent injunction restraining the Defendants from using the impugned mark / any deceptively similar mark in the course of trade in respect of the goods / services covered by the Plaintiff's registration; (b) Damages of ₹ ___ OR account of profits; (c) Delivery-up of infringing labels / packaging / promotional material; (d) Costs."*
    - Patent infringement — *"(a) Permanent injunction restraining the Defendants from making, using, selling, offering for sale, or importing the impugned product / process that infringes the claims of Patent No. ___ (Exhibit ___); (b) Damages of ₹ ___ OR account of profits; (c) Seizure / forfeiture / destruction of infringing articles under Section 108 Patents Act; (d) Costs."*
-   - Design piracy — *"(a) Permanent injunction restraining the Defendants from applying / publishing / exposing for sale any article to which the Plaintiff's registered Design No. ___ has been applied; (b) Damages, subject to the cap under Section 22(2) Designs Act 2000, OR contract-debt recovery at the Plaintiff's election; (c) Delivery-up of infringing articles, dies, blocks, moulds, and tools; (d) Costs."*
+   - Design piracy — *"(a) Permanent injunction restraining the Defendants from applying / publishing / exposing for sale any article to which the Plaintiff's registered Design No. ___ has been applied; (b) Damages under Section 22(2)(b) Designs Act 2000, OR contract-debt recovery (capped under Section 22(2)(a)) at the Plaintiff's election; (c) Delivery-up of infringing articles, dies, blocks, moulds, and tools; (d) Costs."*
    - Trade mark rectification — *"(a) Rectification of the Register of Trade Marks by removal / variation of the registration in respect of the impugned mark (TM No. ___); (b) Directions to the Registrar to give effect to the rectification; (c) Costs."*
    - Patent revocation — *"(a) Revocation of Patent No. ___ in whole / striking down of the impugned claims; (b) Directions to the Controller of Patents to give effect to the revocation; (c) Costs."*
    - John Doe / Anton Piller — *"(a) Ex-parte ad-interim injunction restraining the named and / or unknown defendants from the infringing acts; (b) Appointment of a Local Commissioner under Order 26 Rules 9 and 10 CPC with powers of entry, inspection, and seizure of infringing stock at premises [A], [B], [C]; (c) Directions for sealed-cover deposit of seized material with the Registry of this Hon'ble Court; (d) Liberty to the Plaintiff to add unidentified defendants upon their identification; (e) Costs."*
@@ -71,19 +71,19 @@ The Drafter does **not** invent plaintiff details, does **not** invent dates, do
 
 ## Copyright firewall (extra discipline for THIS plugin)
 
-The Drafter encodes clauses on *Moral Rights* and *Reversionary Interests* under the Copyright Act 1957 by reference to Section 19 of that Act alone, in statutory-only paraphrase. No proprietary clause-prose from any commentary, precedent collection, or template volume is imported. Where a corpus-specific phrasing is encountered, the Drafter rewrites it in plain statutory terms.
+The Drafter encodes clauses on *Moral Rights* under Section 57 and *Reversionary Interests* under Sections 18(1) (proviso) and 19 (including Sections 19(3) and 19(4)) of the Copyright Act 1957 in statutory-only paraphrase. No proprietary clause-prose from any commentary, precedent collection, or template volume is imported. Where a corpus-specific phrasing is encountered, the Drafter rewrites it in plain statutory terms.
 
 
 ---
 
 ## v0.2.1 RENDER DISCIPLINE (load-bearing — Drafter must follow)
 
-**Pandoc + reference.docx + post-pandoc fix script.** The Drafter writes Markdown using the heading discipline below. Pandoc converts the Markdown to `.docx` using the SHIPPED reference.docx at `${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC convention (extracted from an actual filed Second Appeal pleading):
+**Pandoc + reference.docx + post-pandoc table fixing (via `save_draft_as_docx`).** The Drafter writes Markdown using the heading discipline below. `save_draft_as_docx` converts the Markdown to `.docx` using the SHIPPED `reference.docx` — pre-customised with locked Word styles matching the filing-grade Bombay HC IP pleading convention:
 
 - **Body (Normal)** — TNR 14pt, 1.5 line spacing, justified, 0.5cm first-line indent
 - **Heading 1** — TNR 14pt **bold + centered** (NOT underlined) — for the Court / Forum / Tribunal header line and the case-number line
 - **Heading 2** — TNR 14pt **bold + UNDERLINED + centered + letter-spacing** — for spaced section headers (`F A C T S`, `G R O U N D S`, `P R A Y E R`, `I N D E X`, `S Y N O P S I S`, `L I S T   O F   A N N E X U R E S`, `V E R I F I C A T I O N`)
-- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`SUBSTANTIAL QUESTIONS OF LAW`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`WRIT PETITION UNDER ARTICLE 226 …`)
+- **Heading 3** — TNR 14pt **bold + UNDERLINED + centered** — for unspaced section headers (`PARTICULARS OF IP REGISTRATION`, `ACTS & RULES`, `CITATIONS`) and statutory opening (`SUIT UNDER SECTION 29 READ WITH SECTION 134 TRADE MARKS ACT 1999 …`)
 - **Heading 4** — TNR 14pt **bold + UNDERLINED + left-aligned** — for left-anchored bold-underlined headings (`MOST RESPECTFULLY SHEWETH:`)
 - **Tables** — `tblLayout = fixed`; first row bold centered; cell margins locked
 
@@ -102,43 +102,35 @@ The Drafter encodes clauses on *Moral Rights* and *Reversionary Interests* under
 
 Facts and Grounds paragraphs use **BOLD NUMBERS**: `**1.**`, `**2.**`, `**3.**` followed by a tab + body. Renders as the gold-standard pleading layout.
 
-### Two-step pandoc command (Step 2 is NON-NEGOTIABLE)
+### Two-step `.docx` rendering (handled in-process by `save_draft_as_docx`)
 
-```bash
-# Step 1 — pandoc → .docx with locked Word styles
-pandoc draft-v1.md -o draft-v1.docx \
-  --reference-doc="${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/reference.docx" \
-  --from=markdown+pipe_tables+raw_tex
+Call `save_draft_as_docx(markdown_text, f"{case_folder}/draft-v1.docx", case_folder=case_folder)`. The server runs:
 
-# Step 2 — force table column widths
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/fix_docx_tables.py" draft-v1.docx
-```
+1. `pandoc --from=markdown+pipe_tables+raw_tex` with the shipped `reference.docx`
+2. `fix_docx_tables.py` in-process to force column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82, and locks first-row bold + centered + vertically-centered cells. **Skipping table fixing reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
 
-Step 2 forces column widths on every table — 5-col (Sr.No / Annx / Particulars / Date / Pgs) = 8/8/60/14/10; 4-col = 10/10/65/15; 3-col = 10/75/15; 2-col Dates–Events = 18/82. Locks first-row bold + centered + vertically-centered cells. **Skipping the fix script reproduces the v0.2.0 Index-table defect (Sr.No / Annx columns stacking vertically).**
-
-Do NOT auto-generate a fresh reference.docx in the case folder. Use the shipped one or a `<case-folder>/reference.docx` override.
+Do NOT auto-generate a fresh `reference.docx` in the case folder.
 
 ### Cover-page discipline
 
 INDEX, SYNOPSIS, LIST OF ANNEXURES each begin on a new page (`\newpage` in Markdown) and carry ONLY: forum header (`#`) + case-number line (`#`) + short cause-title (Petitioner short name `///VERSUS///` Respondent short name) + section header (`##`) + table + Counsel block. DO NOT repeat the full party address block on cover pages.
 
-### Pipeline-optionality (advocate-cost discipline)
+### Full 6-agent pipeline mandatory
 
-The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **NOT** mandatory. Only the first three stages are required to produce a filing-grade draft. Stages 4–6 are OPTIONAL QC layers the advocate explicitly invokes. Default exit point is here, after Drafter (~280K tokens). Full pipeline ~600K tokens — disproportionate for routine pleadings.
+The full 6-agent pipeline (Reader → Format → Drafter → Verifier → Refiner → Overseer) is **mandatory**. Skipping the Verifier or the Overseer is forbidden by `manifest.json` and the orchestration script.
 
-When `draft-v1.docx` is written, the Drafter's job is complete. The advocate decides whether to invoke the QC stages.
+When `draft-v1.md` and `draft-v1.docx` are written, the Drafter hands off to the **Verifier** stage to produce `verification-report.md`, followed by **Refiner** (`draft-v2.md` + `draft-v2.docx`) and **Overseer** (`opposing-notes.md` + `final-draft.md` + `final-draft.docx`).
 
 
 ---
 
-## v0.2.3 EXPLICIT OUTPUT-PAIRING (load-bearing — Drafter MUST run after every `.md` write)
+## Artifact persistence and DOCX rendering (MCP tools)
 
-After writing **draft-v1** to the case folder, the Drafter MUST immediately invoke the shipped output-pairing helper on each `.md` artifact to produce a paired `.docx`:
+After generating **draft-v1**, the Drafter MUST save both the markdown and `.docx` artifacts via the MCP tools:
 
-```bash
-bash "${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/pair_md_to_docx.sh" <case-folder>/draft-v1.md
+```text
+save_artifact(case_folder, "draft-v1.md", <markdown>)
+save_draft_as_docx(<markdown>, f"{case_folder}/draft-v1.docx", case_folder=case_folder)
 ```
 
-The helper performs the two-step pandoc + `fix_docx_tables.py` pipeline using the shipped `reference.docx` at `${CLAUDE_PLUGIN_ROOT}/skills/_ip_drafting_base/reference.docx` and writes the paired `.docx` alongside the `.md`. The advocate then has both formats — `.md` for diffing / version control / downstream agent input, `.docx` for opening in Word.
-
-**Hard rule:** the Drafter does NOT signal the next stage of the pipeline until every `.md` it has written carries a paired `.docx`. The Verifier (or the human reviewer) checks for this pairing and flags any orphan `.md`. (Documented as v0.2.2 OUTPUT-PAIRING DISCIPLINE in `_drafting_common/SKILL.md`; v0.2.3 makes the invocation explicit in this agent's prompt so the rule survives any failure of inherited-rule compliance.)
+**Hard rule:** the Drafter does NOT proceed to the Verifier stage until both `draft-v1.md` and `draft-v1.docx` have been saved via the MCP tools.

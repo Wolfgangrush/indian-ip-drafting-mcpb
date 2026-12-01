@@ -3,8 +3,8 @@
   "name": "wolfgang-indian-ip-drafting",
   "display_name": "wolfgang_rush — Indian IP Drafting · Claude Desktop Extension",
   "version": "0.1.8",
-  "description": "Drafting connector for Indian IP forums (Trademark Registry / Patent Office / IP Division of HCs). STRICT SIX-AGENT PIPELINE: Reader → Format → Drafter → Verifier → Refiner → Overseer, producing six named artifacts (case-facts.md, format-shell.md, draft-v1.docx, verification-report.md, draft-v2.docx, final-draft.docx). MANDATORY INVOCATION ORDER: (1) call get_agent_instructions() with NO arguments FIRST to receive the full orchestration script, (2) follow every step in that script in order, (3) save every intermediate artifact via save_artifact, (4) save final-draft.docx via save_draft_as_docx. DO NOT write standalone python-docx or JavaScript scripts to generate output — invoke the pipeline tools directly. DO NOT skip the Verifier (anti-hallucination firewall) or the Overseer (opposing-counsel lens). Reader applies the privacy firewall — party names, addresses, identifying numbers, financial figures substituted with structural placeholders before any downstream agent processes the facts. Zero data leaves the user's machine.",
-  "long_description": "Trademark, copyright, patent, design + IP-defence drafting for HC IP Divisions post-IPAB-abolition. John Doe / Anton Piller orders, interim injunctions. Six-agent local pipeline. Zero data leaves the user's machine. Local-execution. Zero data collection. MIT-licensed.",
+  "description": "Drafting connector for Indian IP forums (Trademark Registry / Patent Office / IP Division of HCs). STRICT SIX-AGENT PIPELINE: Reader → Format → Drafter → Verifier → Refiner → Overseer, producing named artifacts (case-facts.md, case-config.md, format-shell.md, draft-v1.md, draft-v1.docx, verification-report.md, draft-v2.md, draft-v2.docx, opposing-notes.md, final-draft.md, final-draft.docx). MANDATORY INVOCATION ORDER: (1) call get_agent_instructions() with NO arguments FIRST to receive the full orchestration script, (2) follow every step in that script in order, (3) save every intermediate artifact via save_artifact, (4) save .docx outputs via save_draft_as_docx. DO NOT write standalone python-docx or JavaScript scripts to generate output — invoke the pipeline tools directly. DO NOT skip the Verifier (anti-hallucination firewall) or the Overseer (opposing-counsel lens). Privacy notice: the MCP server runs locally and collects no telemetry, but case documents you load are sent to the AI model you use (Claude or Gemini), which sees real names, numbers, and figures; [Placeholder] labels in case-facts.md are a drafting aid, NOT a privacy control. Remove or mask client identifiers before loading documents if confidentiality requires it (e.g., manually via the separate pseudonymisation-gateway repository).",
+  "long_description": "Trademark, copyright, patent, design + IP-defence drafting for HC IP Divisions post-IPAB-abolition. John Doe / Anton Piller orders, interim injunctions. Six-agent pipeline with local MCP server execution and zero publisher telemetry (loaded case documents are sent to your host AI model). MIT-licensed.",
   "author": {
     "name": "wolfgang_rush",
     "email": "wolfgangrush@gmail.com",
@@ -83,7 +83,7 @@
     },
     {
       "name": "save_artifact",
-      "description": "Save a pipeline artifact (case-facts.md, format-shell.md, draft-v1.md, verification-report.md, draft-v2.md, opposing-notes.md, or any input document) into the case folder. Required at the end of every agent step."
+      "description": "Save a pipeline artifact (case-facts.md, case-config.md, format-shell.md, draft-v1.md, verification-report.md, draft-v2.md, opposing-notes.md, final-draft.md, or any input/law document) into the case folder. Required at the end of every agent step."
     }
   ],
   "tools_generated": false,

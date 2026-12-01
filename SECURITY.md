@@ -33,9 +33,9 @@ We follow a **90-day coordinated disclosure** policy:
 
 | Version       | Supported           |
 |---------------|---------------------|
-| 0.1.6-alpha   | ✅ Yes (current)    |
-| 0.1.5-alpha   | ✅ Yes              |
-| < 0.1.5       | ❌ No               |
+| 0.1.8         | ✅ Yes (current)    |
+| 0.1.6-alpha   | ✅ Yes              |
+| < 0.1.6       | ❌ No               |
 
 Pre-1.0 versions receive security fixes only for the latest two minor releases. After 1.0, a longer-term support window will be published.
 
@@ -48,8 +48,9 @@ Pre-1.0 versions receive security fixes only for the latest two minor releases. 
 
 ## Dependencies
 
-- `mcp[cli]>=1.0.0` — Anthropic's MCP Python SDK
-- `pandoc` (system-level) — for .docx rendering
+- `mcp[cli]>=1.0.0,<2` — Anthropic's MCP Python SDK
+- `python-docx>=1.0.0` — for `.docx` table-layout fixing in-process
+- `pandoc` (system-level) — for `.docx` rendering
 - `pdftotext` (system-level, optional) — for PDF case-file extraction
 
 All Python dependencies are resolved by `uv` from PyPI at first run and cached locally. A dependency-currency audit is published in this repository (`DEPENDENCY_AUDIT.md`).
